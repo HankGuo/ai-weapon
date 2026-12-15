@@ -84,6 +84,7 @@
     } else {
       goToPage(0, false);
     }
+    tocPanel.inert = true;
     bindEvents();
     updateNavState();
     
@@ -122,6 +123,7 @@
     }
 
     currentPage = index;
+    pages.forEach((p,i)=>{p.inert=i!==currentPage;});
 
     // Enter new page
     const newEl = pages[currentPage];
@@ -194,12 +196,14 @@
 
   // --- TOC ---
   function openTOC() {
+    tocPanel.inert = false;
     tocPanel.classList.add('open');
     tocOverlay.classList.add('visible');
     tocToggle.classList.add('active');
   }
 
   function closeTOC() {
+    tocPanel.inert = true;
     tocPanel.classList.remove('open');
     tocOverlay.classList.remove('visible');
     tocToggle.classList.remove('active');
@@ -219,7 +223,7 @@
     const code = card.querySelector('code') || card;
     const text = code.textContent.trim();
     
-    navigator.clipboard.writeText(text).then(() => {
+    Promise.resolve().then(() => navigator.clipboard.writeText(text)).then(() => {
       btn.textContent = '已复制 ✓';
       btn.classList.add('copied');
       setTimeout(() => {
@@ -232,9 +236,10 @@
       textarea.value = text;
       document.body.appendChild(textarea);
       textarea.select();
-      document.execCommand('copy');
+      let copied = false;
+      try { copied = document.execCommand('copy'); } catch {}
       document.body.removeChild(textarea);
-      btn.textContent = '已复制 ✓';
+      btn.textContent = copied ? '已复制 ✓' : '请手动复制';
       btn.classList.add('copied');
       setTimeout(() => {
         btn.textContent = '复制';
@@ -305,7 +310,10 @@
     // Mouse wheel (with debounce)
     let wheelTimer = null;
     document.addEventListener('wheel', (e) => {
-      if (wheelTimer) return;
+      if (wheelTimer || tocPanel.classList.contains('open')) return;
+      const current = pages[currentPage];
+      if ((e.deltaY > 0 && current.scrollTop+current.clientHeight+1 < current.scrollHeight) ||
+          (e.deltaY < 0 && current.scrollTop > 1)) return;
       wheelTimer = setTimeout(() => { wheelTimer = null; }, 600);
       
       if (e.deltaY > 30) {

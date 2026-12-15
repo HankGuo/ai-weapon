@@ -928,3 +928,12 @@ code {
     display: none;
   }
 }
+
+/* Course entry remains a normal link; the studio runs on its own page. */
+.lab-link {display:inline-block;background:var(--mondrian-yellow);color:var(--mondrian-black);font:700 1rem/1.5 system-ui,sans-serif;padding:.65em 1em;border:3px solid;text-decoration:none;margin:.2em 0 .65em}
+.lab-link:is(:hover,:focus-visible){box-shadow:4px 4px var(--mondrian-black)}
+.cover-grid {max-width:min(42vh,320px);margin-bottom:1rem}
+.cover-subtitle {margin-bottom:.65em}
+.page-inner {margin-block:auto}
+@media(min-width:769px){.page {align-items:flex-start}}
+@media(max-width:480px){.cover-grid {max-width:min(33vh,240px)}}

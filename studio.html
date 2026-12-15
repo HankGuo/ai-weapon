@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>交接实测 · HANK 的手册工作台</title>
+  <link rel="stylesheet" href="css/studio.css">
+  <script defer src="js/handoff.js"></script>
+  <script defer src="js/studio.js"></script>
+</head>
+<body>
+  <header><a href="index.html">← 回到 29 页教程</a><small>HANK　 /　 HANDOFF LAB</small></header>
+  <main>
+    <div class="hero">
+      <div>
+        <h1>你不在场，<br>别人能照着做完吗？</h1>
+        <p>把经验写成可操作的步骤，让同事独立试一次。看他停在哪一步，再改那一句。</p>
+      </div>
+      <svg viewBox="0 0 220 104" aria-hidden="true">
+        <g stroke="#171715" stroke-width="3">
+          <rect x="2" y="2" width="216" height="100" fill="#fff"/>
+          <path d="M2 2H80V102H2Z" fill="#df392e"/><path d="M80 61H148V102H80Z" fill="#1853bc"/>
+          <path d="M148 2H218V61H148Z" fill="#ffdc44"/><path d="M148 61V102" />
+        </g>
+      </svg>
+    </div>
+    <nav aria-label="工作台"><button id="write" aria-pressed="true">01 写手册</button>
+      <button id="measure" aria-pressed="false">02 看试读结果</button></nav>
+    <section id="editor">
+      <div>
+        <div class="row"><label for="source">手册源稿 · Markdown 子集</label><button id="open" class="text">打开 .md</button></div>
+        <input type="file" id="file" accept=".md,.txt,text/plain,text/markdown" hidden>
+        <textarea id="source" autocomplete="off" spellcheck="false" aria-describedby="format" wrap="soft"># 工作坊开场前的五分钟
+> 目标：确认新人能独立完成签到，并把找不到报名记录的人交给主持人。
+
+## 布置两条队伍
+- 在入口摆好“已报名”和“现场咨询”两个指示牌。
+- 到门外站一站，试试从走廊能不能看见。
+> 验收：进门前就能分清两条队伍。
+> 卡住：没有桌牌就用白纸写大字，贴到入口两侧。
+
+## 演练正常签到
+- 请搭档拿一张写着“练习 07”的虚构报名卡。
+- 在演练名单上找到 07，打勾，交给搭档一枚入场贴。
+> 验收：只发一枚贴纸，演练名单只多一个勾。
+> 卡住：若想重复领取，先请对方出示旧贴，不再勾选。
+
+## 演练名单里没有的人
+- 让搭档换成名单上不存在的“练习 99”。
+- 请他到咨询区等主持人复核，不在队伍里公开念出信息。
+> 验收：签到数保持不变，咨询区有人接手。
+> 卡住：主持人暂时不在，请预先指定的替补来接手。</textarea>
+        <details id="format"><summary>写法与交付边界</summary>
+          <p>一行 <code># 标题</code>，下一行 <code>&gt; 目标：</code>。每一步用 <code>## 步骤名</code>、1–12 条 <code>- 操作</code>、一行 <code>&gt; 验收：</code> 和一行 <code>&gt; 卡住：</code>。最多 24 步、每行 420 字符，全稿 ≤64 KiB。</p>
+          <p>英文交接：把三个标签换为 <code>&gt; Goal:</code>、<code>&gt; Check:</code>、<code>&gt; Hint:</code>。Goal 会启用英文试读界面，不自动翻译正文。</p>
+          <p>可请 AI 按此格式整理，再自行核对含义。格式之外的行会提示修改，行内链接或 HTML 只作为字面文字。不要填客户信息、密码或非公开内容。</p>
+        </details>
+        <div class="row"><button id="save">下载 .md 源稿</button><span id="version"></span></div>
+        <p class="note">内容仅在本页内存中处理，不自动保存。刷新或离开前请先下载源稿，收回回条时用它还原版本。</p>
+      </div>
+      <div class="mock">
+        <div class="row"><h2>交接预览</h2><span id="count"></span></div>
+        <div id="preview"></div>
+        <div id="problem" role="alert" hidden><p id="diagnosis"></p><button id="goto">定位原文</button></div>
+        <div class="delivery">
+          <label><input type="checkbox" id="approve"> 已检查内容、隐私和使用授权</label>
+          <button class="primary" id="export" disabled>下载独立试读手册 .html</button>
+          <p class="note">只把这个 HTML 交给可信试读者。请对方用浏览器打开、逐步操作，结束后自愿下载 JSON 回条。打印可看全部步骤和提示。</p>
+        </div>
+      </div>
+    </section>
+    <section id="results" hidden>
+      <h2>没走到这一关，不计入分母。</h2>
+      <p>载入原稿后，一次选择同一版本的全部回条。旧版、重复或格式不合格的回条整批拒绝，不拼接多个版本。最多 150 份，每份 4 KiB。</p>
+      <div id="version-label"></div>
+      <label>选择试读回条 <input type="file" accept=".json,application/json" multiple id="trials"></label>
+      <div id="report"></div>
+      <p class="note">一次试读不等于一名独立用户。结果是自报，不代表操作真实完成；随机号和版本号只用于分组，不提供身份或防篡改保证。</p>
+    </section>
+    <p id="notice" role="status"></p>
+  </main>
+  <footer>HANK　/　离线教学练习　·　不上传，不发布，不在后台收集试读结果。</footer>
+</body>
+</html>
